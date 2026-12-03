@@ -7,21 +7,25 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
 
     steps:
       - name: Stažení kódu
         uses: actions/checkout@v4
 
-      - name: Sestavení APK pomocí Buildozeru
-        uses: ArtemSBulgakov/buildozer-action@v1
-        id: buildozer
-        with:
-          buildozer_version: stable
-          command: buildozer android debug
+      - name: Příprava prostředí a instalace Buildozeru
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev automake
+          pip3 install --user --upgrade buildozer cython==0.29.36 virtualenv
+
+      - name: Sestavení APK
+        run: |
+          export PATH=$PATH:~/.local/bin
+          yes | buildozer android debug
 
       - name: Uložení hotového APK ke stažení
         uses: actions/upload-artifact@v4
         with:
           name: aplikace-apk
-          path: ${{ steps.buildozer.outputs.filename }}
+          path: bin/*.apk
