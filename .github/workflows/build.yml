@@ -1,0 +1,27 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Stažení kódu
+        uses: actions/checkout@v4
+
+      - name: Sestavení APK pomocí Buildozeru
+        uses: ArtemSBulgakov/buildozer-action@v1
+        id: buildozer
+        with:
+          buildozer_version: stable
+          command: buildozer android debug
+
+      - name: Uložení hotového APK ke stažení
+        uses: actions/upload-artifact@v4
+        with:
+          name: aplikace-apk
+          path: ${{ steps.buildozer.outputs.filename }}
